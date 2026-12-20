@@ -1,0 +1,31 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary", "cc_library", "cc_test")
+
+cc_library(
+    name = "rpc",
+    srcs = ["src/rpc.cpp"],
+    hdrs = ["src/rpc.h"],
+    deps = ["//protocol"],
+)
+
+cc_binary(
+    name = "nfs",
+    srcs = [
+        "src/main.cpp",
+        "src/tcp_server.cpp",
+        "src/tcp_server.h",
+    ],
+    deps = [":rpc"],
+)
+
+cc_test(
+    name = "rpc_test",
+    srcs = ["tests/rpc_test.cpp"],
+    deps = [":rpc"],
+)
+
+cc_test(
+    name = "protocol_test",
+    size = "small",
+    srcs = ["tests/protocol_test.cpp"],
+    deps = ["//protocol"],
+)

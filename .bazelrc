@@ -1,0 +1,3 @@
+build --cxxopt=-std=c++23
+build --enable_platform_specific_config
+build:linux --copt=-I/usr/include/tirpc

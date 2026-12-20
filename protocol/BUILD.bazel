@@ -1,0 +1,29 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+# Run from the input directory so both Apple and Linux rpcgen emit
+# basename-only includes in the generated C source.
+[
+    genrule(
+        name = proto + "_bindings",
+        srcs = [proto + ".x"],
+        outs = [proto + ".h", proto + "_xdr.c"],
+        cmd = """
+            out="$$PWD/$(@D)"
+            cd "$$(dirname $(location {p}.x))"
+            rpcgen -C -h {p}.x > "$$out/{p}.h"
+            rpcgen -C -c {p}.x > "$$out/{p}_xdr.c"
+        """.format(p = proto),
+    )
+    for proto in ["mount", "nfs"]
+]
+
+cc_library(
+    name = "protocol",
+    srcs = ["mount_xdr.c", "nfs_xdr.c"],
+    hdrs = ["mount.h", "nfs.h"],
+    linkopts = select({
+        "@platforms//os:linux": ["-ltirpc"],
+        "@platforms//os:macos": [],
+    }),
+    visibility = ["//visibility:public"],
+)
