@@ -4,23 +4,36 @@ cc_library(
     name = "rpc",
     srcs = ["src/rpc.cpp"],
     hdrs = ["src/rpc.h"],
-    deps = ["//protocol"],
+    deps = [
+        "//protocol",
+        "@boost.scope//:boost.scope",
+    ],
 )
 
 cc_binary(
     name = "nfs",
     srcs = [
         "src/main.cpp",
+        "src/nfs_server.cpp",
+        "src/nfs_server.h",
         "src/tcp_server.cpp",
         "src/tcp_server.h",
     ],
-    deps = [":rpc"],
+    deps = [
+        ":rpc",
+        "@boost.scope//:boost.scope",
+        "@boost.thread//:boost.thread",
+    ],
 )
 
 cc_test(
     name = "rpc_test",
+    size = "small",
     srcs = ["tests/rpc_test.cpp"],
-    deps = [":rpc"],
+    deps = [
+        ":rpc",
+        "@catch2//:catch2_main",
+    ],
 )
 
 cc_test(
